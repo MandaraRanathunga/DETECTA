@@ -275,7 +275,7 @@ const defaultNewCamera: NewCameraForm = {
   site: "",
   vendor: "Generic",
   cameraModel: "",
-  stream: "RTSP",
+  stream: "HLS",
   lprMode: "none",
   connectivitySource: "router",
   hotspotName: "",
@@ -289,7 +289,7 @@ const defaultNewCamera: NewCameraForm = {
   retention: "30 days",
   indexingProfile: "vehicle_plate_motion",
   recordingMode: "Continuous",
-  playerMode: "rtsp-bridge",
+  playerMode: "native-hls",
   publicPlaybackUrl: "",
 };
 
@@ -459,6 +459,7 @@ export default function OpenVisionProductionPrototype() {
   const [setupFilter, setSetupFilter] = useState("all");
   const [newCamera, setNewCamera] = useState<NewCameraForm>(defaultNewCamera);
   const [isRegistering, setIsRegistering] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const selectedCamera = cameras.find((camera) => camera.id === selectedCameraId) ?? cameras[0];
   const selectedSetupOption = getSetupMeta(newCamera.setupType);
@@ -554,6 +555,7 @@ export default function OpenVisionProductionPrototype() {
     setSelectedCameraId(id);
     setNewCamera(defaultNewCamera);
     setIsRegistering(false);
+    setIsDialogOpen(false);
   }
 
   return (
@@ -706,7 +708,7 @@ export default function OpenVisionProductionPrototype() {
                 )}
               </div>
 
-              <Dialog>
+              <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                 <DialogTrigger asChild>
                   <Button className="w-full rounded-2xl"><Plus className="mr-2 h-4 w-4" /> Register Camera / Ingestion Setup</Button>
                 </DialogTrigger>
