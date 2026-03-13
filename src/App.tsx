@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Activity,
+  /*AlertCircle,*/
   AlertTriangle,
   ArrowRight,
   Camera,
@@ -22,7 +23,6 @@ import {
   Search,
   Server,
   Settings2,
-  ShieldCheck,
   Smartphone,
   Sparkles,
   Video,
@@ -32,11 +32,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+/*import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";*/
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+/*import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";*/
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
+import { BackendService } from "./cameraBackend";
 
 type CameraStatus = "Online" | "Warning" | "Offline";
 type StreamType = "RTSP" | "ONVIF" | "SRT" | "WebRTC" | "HLS";
@@ -63,6 +64,8 @@ type CameraItem = {
   protocolPath: PlayerMode;
   gatewayId: string;
   locationType: "Building" | "Vehicle";
+  codec?: string;
+  resolution?: string;
 };
 
 type SetupOption = {
@@ -74,7 +77,7 @@ type SetupOption = {
   exposure: string;
 };
 
-type EventItem = {
+/*type EventItem = {
   id: string;
   time: string;
   camera: string;
@@ -82,7 +85,7 @@ type EventItem = {
   summary: string;
   confidence: string;
   queryMatch: boolean;
-};
+};*/
 
 type NewCameraForm = {
   setupType: string;
@@ -97,11 +100,13 @@ type NewCameraForm = {
   gatewayId: string;
   localIp: string;
   port: string;
+  onvifPort: string;
   username: string;
   password: string;
   streamPath: string;
   retention: string;
   indexingProfile: string;
+  recordingMode: string;
   playerMode: PlayerMode;
   publicPlaybackUrl: string;
 };
@@ -167,6 +172,8 @@ const initialCameras: CameraItem[] = [
     protocolPath: "native-hls",
     gatewayId: "GW-TOWNHALL-01",
     locationType: "Building",
+    codec: "H.264",
+    resolution: "1920x1080",
   },
   {
     id: "CAM-002",
@@ -188,6 +195,8 @@ const initialCameras: CameraItem[] = [
     protocolPath: "webrtc",
     gatewayId: "HOTSPOT-TOWNHALL-01",
     locationType: "Building",
+    codec: "H.265",
+    resolution: "2560x1440",
   },
   {
     id: "CAM-003",
@@ -209,6 +218,8 @@ const initialCameras: CameraItem[] = [
     protocolPath: "rtsp-bridge",
     gatewayId: "RUT241-VEH-12",
     locationType: "Vehicle",
+    codec: "H.264",
+    resolution: "1280x720",
   },
   {
     id: "CAM-004",
@@ -230,15 +241,17 @@ const initialCameras: CameraItem[] = [
     protocolPath: "rtsp-bridge",
     gatewayId: "DONGLE-UNI-04",
     locationType: "Building",
+    codec: "H.264",
+    resolution: "1920x1080",
   },
 ];
 
-const mockEvents: EventItem[] = [
+/*const mockEvents: EventItem[] = [
   { id: "EV-1042", time: "11 Mar 2026, 09:42", camera: "Sydney CBD - Entry Lane 1", type: "Vehicle detected", summary: "White Toyota entered zone A", confidence: "98%", queryMatch: true },
   { id: "EV-1041", time: "11 Mar 2026, 09:40", camera: "Darling Harbour - Exit Bay", type: "Number plate read", summary: "Plate CJP-482 recognised", confidence: "96%", queryMatch: true },
   { id: "EV-1038", time: "11 Mar 2026, 09:33", camera: "Sydney CBD - Payment Kiosk", type: "Person lingered", summary: "Person remained near kiosk for 3m 12s", confidence: "89%", queryMatch: false },
   { id: "EV-1033", time: "11 Mar 2026, 09:18", camera: "North Car Park - Roof", type: "Camera health alert", summary: "Bitrate dropped below threshold", confidence: "100%", queryMatch: false },
-];
+];*/
 
 const queryExamples = [
   "show red vehicles near exit between 8am and 9am",
@@ -247,14 +260,14 @@ const queryExamples = [
   "vehicles stopped in loading zone longer than 5 minutes",
 ];
 
-const productionReadinessChecks = [
+/*const productionReadinessChecks = [
   "Real player-ready frontend supports HLS, WebRTC signalling path, and RTSP bridge metadata.",
   "Camera registry and onboarding form remain stable after add/reset operations.",
   "Filter empty state renders without crashing.",
   "Live player shell handles connecting, ready, and fallback states.",
   "Azure-oriented architecture panels render with no syntax errors and no truncated JSX.",
   "Selected camera details always stay aligned with the player state and ingestion mode.",
-];
+];*/
 
 const defaultNewCamera: NewCameraForm = {
   setupType: "option1",
@@ -269,11 +282,13 @@ const defaultNewCamera: NewCameraForm = {
   gatewayId: "",
   localIp: "",
   port: "554",
+  onvifPort: "80",
   username: "",
   password: "",
   streamPath: "/stream1",
   retention: "30 days",
   indexingProfile: "vehicle_plate_motion",
+  recordingMode: "Continuous",
   playerMode: "rtsp-bridge",
   publicPlaybackUrl: "",
 };
@@ -314,12 +329,12 @@ function getSuggestedProtocol(stream: StreamType): PlayerMode {
   return "rtsp-bridge";
 }
 
-function buildPlaybackUrl(form: NewCameraForm): string {
+/*function buildPlaybackUrl(form: NewCameraForm): string {
   if (form.publicPlaybackUrl.trim()) return form.publicPlaybackUrl.trim();
   if (form.playerMode === "native-hls") return "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";
   if (form.playerMode === "webrtc") return `wss://signal.openvision.local/session/${form.gatewayId || "new-camera"}`;
   return `rtsp://${form.localIp || "camera.local"}:${form.port || "554"}${form.streamPath || "/stream1"}`;
-}
+}*/
 
 function StatCard({ title, value, subtitle, icon: Icon }: { title: string; value: string | number; subtitle: string; icon: React.ComponentType<{ className?: string }> }) {
   return (
@@ -354,7 +369,7 @@ function StatusBadge({ status }: { status: CameraStatus }) {
   );
 }
 
-function FlowStep({ title, body, icon: Icon }: { title: string; body: string; icon: React.ComponentType<{ className?: string }> }) {
+/*function FlowStep({ title, body, icon: Icon }: { title: string; body: string; icon: React.ComponentType<{ className?: string }> }) {
   return (
     <div className="rounded-2xl border bg-white p-4">
       <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
@@ -366,7 +381,7 @@ function FlowStep({ title, body, icon: Icon }: { title: string; body: string; ic
       <p className="mt-3 text-sm leading-6 text-slate-600">{body}</p>
     </div>
   );
-}
+}*/
 
 function LivePlayerShell({ camera }: { camera: CameraItem }) {
   const [playerState, setPlayerState] = useState<PlayerState>({ status: "idle", message: "Ready to initialise player" });
@@ -443,6 +458,7 @@ export default function OpenVisionProductionPrototype() {
   const [streamType, setStreamType] = useState("all");
   const [setupFilter, setSetupFilter] = useState("all");
   const [newCamera, setNewCamera] = useState<NewCameraForm>(defaultNewCamera);
+  const [isRegistering, setIsRegistering] = useState(false);
 
   const selectedCamera = cameras.find((camera) => camera.id === selectedCameraId) ?? cameras[0];
   const selectedSetupOption = getSetupMeta(newCamera.setupType);
@@ -475,12 +491,40 @@ export default function OpenVisionProductionPrototype() {
     setSelectedCameraId("CAM-001");
   }
 
-  function registerCamera() {
+  async function registerCamera() {
     if (!newCamera.name || !newCamera.site || !newCamera.vendor || !newCamera.localIp) return;
+    
+    setIsRegistering(true);
+
+    // Step 2: Hub validates the camera (Backend call)
+    const validation = await BackendService.validateCamera({
+      name: newCamera.name,
+      brand: newCamera.vendor,
+      location: newCamera.site,
+      ip: newCamera.localIp,
+      rtspPort: newCamera.port,
+      username: newCamera.username,
+      password: newCamera.password,
+      onvifPort: newCamera.onvifPort,
+      streamPath: newCamera.streamPath,
+      recordingMode: newCamera.recordingMode,
+    });
+
+    if (!validation.success || !validation.data) {
+      setIsRegistering(false);
+      alert(`Camera validation failed: ${validation.error}`);
+      return;
+    }
 
     const id = `CAM-${String(cameras.length + 1).padStart(3, "0")}`;
+    
+    // Step 3: The stream is ingested by your Stream Gateway (Backend call)
+    // This simulates the backend forking the stream for Live Preview (Job A), Recording (Job B), Analytics (Job C)
+    const ingestion = await BackendService.startIngestion(id, newCamera);
+    
     const setup = getSetupMeta(newCamera.setupType);
-    const protocolPath = newCamera.playerMode || getSuggestedProtocol(newCamera.stream);
+    // Use the backend provided URLs if available, otherwise fallback (simulating backend decision)
+    const protocolPath = newCamera.playerMode; 
 
     const camera: CameraItem = {
       id,
@@ -490,8 +534,8 @@ export default function OpenVisionProductionPrototype() {
       vendor: newCamera.vendor,
       model: newCamera.cameraModel || "Custom Model",
       stream: newCamera.stream,
-      streamUrl: buildPlaybackUrl(newCamera),
-      status: "Online",
+      streamUrl: protocolPath === "native-hls" ? ingestion.hlsUrl : ingestion.webRtcUrl,
+      status: validation.data.status === "Connected" ? "Online" : "Offline",
       lastSeen: "Just now",
       health: 95,
       tags: [newCamera.lprMode === "none" ? "Standard" : "LPR", "Indexed", "Registered"],
@@ -502,11 +546,14 @@ export default function OpenVisionProductionPrototype() {
       protocolPath,
       gatewayId: newCamera.gatewayId || `GW-${id}`,
       locationType: newCamera.setupType === "option1" ? "Vehicle" : "Building",
+      codec: validation.data.codec,
+      resolution: validation.data.resolution,
     };
 
     setCameras((prev) => [camera, ...prev]);
     setSelectedCameraId(id);
     setNewCamera(defaultNewCamera);
+    setIsRegistering(false);
   }
 
   return (
@@ -537,6 +584,7 @@ export default function OpenVisionProductionPrototype() {
           <StatCard title="Playback Modes" value="3" subtitle="HLS, WebRTC, RTSP bridge" icon={Video} />
         </div>
 
+        {/*
         <div className="mt-6 grid gap-6 lg:grid-cols-[1.15fr,0.85fr]">
           <Card className="rounded-2xl shadow-sm">
             <CardHeader>
@@ -575,6 +623,7 @@ export default function OpenVisionProductionPrototype() {
             </CardContent>
           </Card>
         </div>
+        */}
 
         <div className="mt-6 grid gap-6 xl:grid-cols-[340px,1fr]">
           <Card className="rounded-2xl shadow-sm">
@@ -644,12 +693,13 @@ export default function OpenVisionProductionPrototype() {
                         </div>
                         <div>{selectedCameraId === camera.id ? <Badge className="rounded-full bg-white text-slate-900">Selected</Badge> : <StatusBadge status={camera.status} />}</div>
                       </div>
-                      <div className="mt-3 flex flex-wrap gap-2">
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
                         <Badge variant="outline" className={`rounded-full ${selectedCameraId === camera.id ? "border-slate-600 text-slate-200" : ""}`}>{camera.setupType}</Badge>
                         <Badge variant="outline" className={`rounded-full ${selectedCameraId === camera.id ? "border-slate-600 text-slate-200" : ""}`}>{getPlayerModeLabel(camera.protocolPath)}</Badge>
                         {camera.tags.map((tag) => (
                           <Badge key={tag} variant="outline" className={`rounded-full ${selectedCameraId === camera.id ? "border-slate-600 text-slate-200" : ""}`}>{tag}</Badge>
                         ))}
+                        {camera.codec && <Badge variant="outline" className="border-slate-200 bg-slate-100 text-slate-700">{camera.codec}</Badge>}
                       </div>
                     </motion.button>
                   ))
@@ -754,6 +804,7 @@ export default function OpenVisionProductionPrototype() {
                         <div className="grid gap-3 sm:grid-cols-2">
                           <Input placeholder="Local IP e.g. 192.168.0.50" value={newCamera.localIp} onChange={(e) => setNewCamera({ ...newCamera, localIp: e.target.value })} />
                           <Input placeholder="Port" value={newCamera.port} onChange={(e) => setNewCamera({ ...newCamera, port: e.target.value })} />
+                          <Input placeholder="ONVIF Port (Default 80)" value={newCamera.onvifPort} onChange={(e) => setNewCamera({ ...newCamera, onvifPort: e.target.value })} />
                           <Input placeholder="Username" value={newCamera.username} onChange={(e) => setNewCamera({ ...newCamera, username: e.target.value })} />
                           <Input type="password" placeholder="Password" value={newCamera.password} onChange={(e) => setNewCamera({ ...newCamera, password: e.target.value })} />
                           <Input placeholder="Stream path e.g. /stream1" value={newCamera.streamPath} onChange={(e) => setNewCamera({ ...newCamera, streamPath: e.target.value })} />
@@ -773,6 +824,15 @@ export default function OpenVisionProductionPrototype() {
                               <SelectItem value="90 days">90 days</SelectItem>
                             </SelectContent>
                           </Select>
+                          <Select value={newCamera.recordingMode} onValueChange={(value) => setNewCamera({ ...newCamera, recordingMode: value })}>
+                            <SelectTrigger><SelectValue placeholder="Recording Mode" /></SelectTrigger>
+                            <SelectContent className="bg-white dark:bg-slate-950">
+                              <SelectItem value="Continuous">Continuous Recording</SelectItem>
+                              <SelectItem value="Motion Only">Motion Only</SelectItem>
+                              <SelectItem value="Event Based">Event Based Only</SelectItem>
+                              <SelectItem value="Scheduled">Scheduled (9am-5pm)</SelectItem>
+                            </SelectContent>
+                          </Select>
                           <Select value={newCamera.indexingProfile} onValueChange={(value) => setNewCamera({ ...newCamera, indexingProfile: value })}>
                             <SelectTrigger><SelectValue /></SelectTrigger>
                             <SelectContent className="bg-white dark:bg-slate-950">
@@ -788,7 +848,13 @@ export default function OpenVisionProductionPrototype() {
                         </div>
                       </div>
 
-                      <Button onClick={registerCamera} className="w-full rounded-2xl">Save setup and simulate onboarding</Button>
+                      <Button onClick={registerCamera} disabled={isRegistering} className="w-full rounded-2xl">
+                        {isRegistering ? (
+                          <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Validating & Ingesting...</>
+                        ) : (
+                          <><Plus className="mr-2 h-4 w-4" /> Save setup and onboard</>
+                        )}
+                      </Button>
                     </div>
 
                     <div className="space-y-4">
@@ -869,6 +935,11 @@ export default function OpenVisionProductionPrototype() {
                       <div className="mt-2 font-semibold">{selectedCamera.health}%</div>
                     </div>
                     <div className="rounded-2xl border p-4">
+                      <div className="flex items-center gap-2 text-sm text-slate-500"><Eye className="h-4 w-4" /> Stream Info</div>
+                      <div className="mt-1 font-semibold">{selectedCamera.resolution || "Unknown"}</div>
+                      <div className="mt-1 text-xs text-slate-500">{selectedCamera.codec || "Detecting..."}</div>
+                    </div>
+                    <div className="rounded-2xl border p-4">
                       <div className="flex items-center gap-2 text-sm text-slate-500"><Radio className="h-4 w-4" /> Delivery</div>
                       <div className="mt-1 font-semibold">{getPlayerModeLabel(selectedCamera.protocolPath)}</div>
                       <div className="mt-1 text-xs text-slate-500">{selectedCamera.locationType}</div>
@@ -892,6 +963,7 @@ export default function OpenVisionProductionPrototype() {
               </Card>
             </div>
 
+            {/*
             <Card className="rounded-2xl shadow-sm">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2"><Cloud className="h-4 w-4" /> Azure Hosting Blueprint</CardTitle>
@@ -907,7 +979,9 @@ export default function OpenVisionProductionPrototype() {
                 </div>
               </CardContent>
             </Card>
+            */}
 
+            {/*
             <Card className="rounded-2xl shadow-sm">
               <CardHeader>
                 <CardTitle>Events, Analysis and Verification</CardTitle>
@@ -970,6 +1044,7 @@ export default function OpenVisionProductionPrototype() {
                 </Tabs>
               </CardContent>
             </Card>
+            */}
 
             <div className="grid gap-6 lg:grid-cols-3">
               <Card className="rounded-2xl shadow-sm">
