@@ -15,6 +15,7 @@ import {
   Filter,
   HardDrive,
   Loader2,
+  Moon,
   Network,
   PlayCircle,
   Plus,
@@ -25,6 +26,7 @@ import {
   Settings2,
   Smartphone,
   Sparkles,
+  Sun,
   Video,
   Wifi,
 } from "lucide-react";
@@ -338,16 +340,16 @@ function getSuggestedProtocol(stream: StreamType): PlayerMode {
 
 function StatCard({ title, value, subtitle, icon: Icon }: { title: string; value: string | number; subtitle: string; icon: React.ComponentType<{ className?: string }> }) {
   return (
-    <Card className="rounded-2xl shadow-sm">
+    <Card className="rounded-2xl shadow-sm bg-white dark:bg-slate-900 dark:border-slate-800 transition-colors">
       <CardContent className="p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-sm text-slate-500">{title}</p>
-            <p className="mt-2 text-2xl font-semibold text-slate-900">{value}</p>
-            <p className="mt-1 text-sm text-slate-500">{subtitle}</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">{title}</p>
+            <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-white">{value}</p>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{subtitle}</p>
           </div>
-          <div className="rounded-2xl bg-slate-100 p-3">
-            <Icon className="h-5 w-5 text-slate-700" />
+          <div className="rounded-2xl bg-slate-100 dark:bg-slate-800 p-3 transition-colors">
+            <Icon className="h-5 w-5 text-slate-700 dark:text-emerald-400" />
           </div>
         </div>
       </CardContent>
@@ -460,6 +462,7 @@ export default function OpenVisionProductionPrototype() {
   const [newCamera, setNewCamera] = useState<NewCameraForm>(defaultNewCamera);
   const [isRegistering, setIsRegistering] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(false);
 
   const selectedCamera = cameras.find((camera) => camera.id === selectedCameraId) ?? cameras[0];
   const selectedSetupOption = getSetupMeta(newCamera.setupType);
@@ -478,6 +481,14 @@ export default function OpenVisionProductionPrototype() {
   const onlineCount = cameras.filter((camera) => camera.status === "Online").length;
   const warningCount = cameras.filter((camera) => camera.status === "Warning").length;
   const offlineCount = cameras.filter((camera) => camera.status === "Offline").length;
+
+  useEffect(() => {
+    if (isDarkMode) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  }, [isDarkMode]);
 
   function runQuery() {
     const lower = query.toLowerCase();
@@ -559,8 +570,8 @@ export default function OpenVisionProductionPrototype() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <div className="border-b bg-white">
+    <div className={`min-h-screen transition-colors duration-300 ${isDarkMode ? "bg-[#0f172a] text-slate-100" : "bg-slate-50 text-slate-900"}`}>
+      <div className="border-b bg-white dark:bg-slate-900 dark:border-slate-800 transition-colors">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
           <div className="flex items-center gap-3">
             <div className="rounded-2xl bg-slate-900 p-2 text-white">
@@ -572,8 +583,11 @@ export default function OpenVisionProductionPrototype() {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <Badge variant="outline" className="rounded-full px-3 py-1">Azure-ready frontend</Badge>
-            <Button className="rounded-2xl"><Cloud className="mr-2 h-4 w-4" /> Production architecture embedded</Button>
+            <Button variant="ghost" size="icon" onClick={() => setIsDarkMode(!isDarkMode)} className="rounded-full text-slate-500 dark:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+              {isDarkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+            </Button>
+            <Badge variant="outline" className="rounded-full px-3 py-1 dark:border-slate-700 dark:text-slate-300">Azure-ready frontend</Badge>
+            <Button className="rounded-2xl dark:bg-emerald-600 dark:text-white dark:hover:bg-emerald-700 transition-colors"><Cloud className="mr-2 h-4 w-4" /> Production architecture embedded</Button>
           </div>
         </div>
       </div>
@@ -628,18 +642,18 @@ export default function OpenVisionProductionPrototype() {
         */}
 
         <div className="mt-6 grid gap-6 xl:grid-cols-[340px,1fr]">
-          <Card className="rounded-2xl shadow-sm">
+          <Card className="rounded-2xl shadow-sm bg-white dark:bg-slate-900 dark:border-slate-800 transition-colors">
             <CardHeader>
               <CardTitle className="flex items-center gap-2"><Filter className="h-4 w-4" /> Camera Registry</CardTitle>
               <CardDescription>Search, filter and onboard cameras from mixed field deployments.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by site, camera, setup, tag or vendor" className="rounded-xl" />
+              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by site, camera, setup, tag or vendor" className="rounded-xl dark:bg-slate-950 dark:border-slate-700 dark:text-white" />
 
               <div className="grid grid-cols-1 gap-2">
                 <Select value={setupFilter} onValueChange={setSetupFilter}>
-                  <SelectTrigger className="rounded-xl"><SelectValue placeholder="Setup Type" /></SelectTrigger>
-                  <SelectContent className="bg-white dark:bg-slate-950">
+                  <SelectTrigger className="rounded-xl dark:bg-slate-950 dark:border-slate-700"><SelectValue placeholder="Setup Type" /></SelectTrigger>
+                  <SelectContent className="bg-white dark:bg-slate-950 dark:border-slate-800">
                     <SelectItem value="all">All setups</SelectItem>
                     <SelectItem value="Vehicle PoE Kit">Vehicle PoE Kit</SelectItem>
                     <SelectItem value="Wi-Fi Hotspot">Wi-Fi Hotspot</SelectItem>
@@ -651,8 +665,8 @@ export default function OpenVisionProductionPrototype() {
 
                 <div className="grid grid-cols-2 gap-2">
                   <Select value={vendor} onValueChange={setVendor}>
-                    <SelectTrigger className="rounded-xl"><SelectValue placeholder="Vendor" /></SelectTrigger>
-                    <SelectContent className="bg-white dark:bg-slate-950">
+                    <SelectTrigger className="rounded-xl dark:bg-slate-950 dark:border-slate-700"><SelectValue placeholder="Vendor" /></SelectTrigger>
+                    <SelectContent className="bg-white dark:bg-slate-950 dark:border-slate-800">
                       <SelectItem value="all">All vendors</SelectItem>
                       <SelectItem value="Axis">Axis</SelectItem>
                       <SelectItem value="Hikvision">Hikvision</SelectItem>
@@ -664,8 +678,8 @@ export default function OpenVisionProductionPrototype() {
                   </Select>
 
                   <Select value={streamType} onValueChange={setStreamType}>
-                    <SelectTrigger className="rounded-xl"><SelectValue placeholder="Stream" /></SelectTrigger>
-                    <SelectContent className="bg-white dark:bg-slate-950">
+                    <SelectTrigger className="rounded-xl dark:bg-slate-950 dark:border-slate-700"><SelectValue placeholder="Stream" /></SelectTrigger>
+                    <SelectContent className="bg-white dark:bg-slate-950 dark:border-slate-800">
                       <SelectItem value="all">All streams</SelectItem>
                       <SelectItem value="RTSP">RTSP</SelectItem>
                       <SelectItem value="ONVIF">ONVIF</SelectItem>
@@ -679,21 +693,21 @@ export default function OpenVisionProductionPrototype() {
 
               <div className="max-h-[780px] space-y-3 overflow-auto pr-1">
                 {filteredCameras.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed bg-white p-6 text-sm text-slate-500">No cameras match the current filters.</div>
+                  <div className="rounded-2xl border border-dashed bg-white dark:bg-slate-950 dark:border-slate-800 p-6 text-sm text-slate-500">No cameras match the current filters.</div>
                 ) : (
                   filteredCameras.map((camera) => (
                     <motion.button
                       key={camera.id}
                       whileHover={{ y: -1 }}
                       onClick={() => setSelectedCameraId(camera.id)}
-                      className={`w-full rounded-2xl border p-4 text-left transition ${selectedCameraId === camera.id ? "border-slate-900 bg-slate-900 text-white" : "bg-white hover:bg-slate-50"}`}
+                      className={`w-full rounded-2xl border p-4 text-left transition ${selectedCameraId === camera.id ? "border-slate-900 bg-slate-900 text-white dark:border-emerald-500 dark:bg-emerald-950/30" : "bg-white dark:bg-slate-950 dark:border-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-900"}`}
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <div className="text-sm font-semibold">{camera.name}</div>
-                          <div className={`mt-1 text-xs ${selectedCameraId === camera.id ? "text-slate-300" : "text-slate-500"}`}>{camera.site} · {camera.zone} · {camera.id}</div>
+                          <div className={`mt-1 text-xs ${selectedCameraId === camera.id ? "text-slate-300 dark:text-emerald-200" : "text-slate-500 dark:text-slate-400"}`}>{camera.site} · {camera.zone} · {camera.id}</div>
                         </div>
-                        <div>{selectedCameraId === camera.id ? <Badge className="rounded-full bg-white text-slate-900">Selected</Badge> : <StatusBadge status={camera.status} />}</div>
+                        <div>{selectedCameraId === camera.id ? <Badge className="rounded-full bg-white text-slate-900 dark:bg-emerald-400 dark:text-slate-900">Selected</Badge> : <StatusBadge status={camera.status} />}</div>
                       </div>
                       <div className="mt-3 flex flex-wrap items-center gap-2">
                         <Badge variant="outline" className={`rounded-full ${selectedCameraId === camera.id ? "border-slate-600 text-slate-200" : ""}`}>{camera.setupType}</Badge>
@@ -710,9 +724,9 @@ export default function OpenVisionProductionPrototype() {
 
               <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                 <DialogTrigger asChild>
-                  <Button className="w-full rounded-2xl"><Plus className="mr-2 h-4 w-4" /> Register Camera / Ingestion Setup</Button>
+                  <Button className="w-full rounded-2xl dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"><Plus className="mr-2 h-4 w-4" /> Register Camera / Ingestion Setup</Button>
                 </DialogTrigger>
-                <DialogContent className="max-h-[90vh] overflow-auto rounded-2xl sm:max-w-4xl">
+                <DialogContent className="max-h-[90vh] overflow-auto rounded-2xl sm:max-w-4xl dark:bg-slate-950 dark:border-slate-800">
                   <DialogHeader>
                     <DialogTitle>Register camera and build the ingestion path</DialogTitle>
                     <DialogDescription>Production-grade frontend form for Azure-hosted ingestion services, playback manifests and relay endpoints.</DialogDescription>
@@ -720,31 +734,31 @@ export default function OpenVisionProductionPrototype() {
 
                   <div className="grid gap-6 py-2 lg:grid-cols-[1.05fr,0.95fr]">
                     <div className="space-y-4">
-                      <div className="rounded-2xl border bg-slate-50 p-4">
-                        <div className="text-sm font-semibold text-slate-900">Setup Type</div>
+                      <div className="rounded-2xl border bg-slate-50 dark:bg-slate-900 dark:border-slate-800 p-4">
+                        <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">Setup Type</div>
                         <div className="mt-3 grid gap-2">
                           <Select value={newCamera.setupType} onValueChange={(value) => setNewCamera({ ...newCamera, setupType: value })}>
-                            <SelectTrigger className="bg-white"><SelectValue /></SelectTrigger>
-                            <SelectContent className="bg-white dark:bg-slate-950">
+                            <SelectTrigger className="bg-white dark:bg-slate-950 dark:border-slate-700"><SelectValue /></SelectTrigger>
+                            <SelectContent className="bg-white dark:bg-slate-950 dark:border-slate-800">
                               <SelectItem value="option1">Option 1 - Vehicle PoE Kit</SelectItem>
                               <SelectItem value="option2">Option 2 - Wi-Fi Camera + Phone Hotspot</SelectItem>
                               <SelectItem value="option3">Option 3 - Wi-Fi Camera + USB Wi-Fi Dongle</SelectItem>
                               <SelectItem value="custom">Custom / Any Manufacturer</SelectItem>
                             </SelectContent>
                           </Select>
-                          <div className="rounded-xl bg-white p-3 text-sm text-slate-600">
-                            <div className="font-semibold text-slate-900">{selectedSetupOption.label}</div>
+                          <div className="rounded-xl bg-white dark:bg-slate-950 p-3 text-sm text-slate-600 dark:text-slate-400">
+                            <div className="font-semibold text-slate-900 dark:text-slate-200">{selectedSetupOption.label}</div>
                             <div className="mt-1">{selectedSetupOption.summary}</div>
                           </div>
                         </div>
                       </div>
 
                       <div className="grid gap-3 sm:grid-cols-2">
-                        <Input placeholder="Camera name" value={newCamera.name} onChange={(e) => setNewCamera({ ...newCamera, name: e.target.value })} />
-                        <Input placeholder="Site / location / vehicle" value={newCamera.site} onChange={(e) => setNewCamera({ ...newCamera, site: e.target.value })} />
+                        <Input placeholder="Camera name" value={newCamera.name} onChange={(e) => setNewCamera({ ...newCamera, name: e.target.value })} className="dark:bg-slate-950 dark:border-slate-700" />
+                        <Input placeholder="Site / location / vehicle" value={newCamera.site} onChange={(e) => setNewCamera({ ...newCamera, site: e.target.value })} className="dark:bg-slate-950 dark:border-slate-700" />
                         <Select value={newCamera.vendor} onValueChange={(value) => setNewCamera({ ...newCamera, vendor: value })}>
-                          <SelectTrigger><SelectValue /></SelectTrigger>
-                          <SelectContent className="bg-white dark:bg-slate-950">
+                          <SelectTrigger className="dark:bg-slate-950 dark:border-slate-700"><SelectValue /></SelectTrigger>
+                          <SelectContent className="bg-white dark:bg-slate-950 dark:border-slate-800">
                             <SelectItem value="Generic">Generic</SelectItem>
                             <SelectItem value="PMC">PMC</SelectItem>
                             <SelectItem value="Milesight">Milesight</SelectItem>
@@ -753,7 +767,7 @@ export default function OpenVisionProductionPrototype() {
                             <SelectItem value="Hanwha">Hanwha</SelectItem>
                           </SelectContent>
                         </Select>
-                        <Input placeholder="Camera model" value={newCamera.cameraModel} onChange={(e) => setNewCamera({ ...newCamera, cameraModel: e.target.value })} />
+                        <Input placeholder="Camera model" value={newCamera.cameraModel} onChange={(e) => setNewCamera({ ...newCamera, cameraModel: e.target.value })} className="dark:bg-slate-950 dark:border-slate-700" />
                       </div>
 
                       <div className="grid gap-3 sm:grid-cols-3">
@@ -761,8 +775,8 @@ export default function OpenVisionProductionPrototype() {
                           value={newCamera.stream}
                           onValueChange={(value: StreamType) => setNewCamera({ ...newCamera, stream: value, playerMode: getSuggestedProtocol(value) })}
                         >
-                          <SelectTrigger><SelectValue /></SelectTrigger>
-                          <SelectContent className="bg-white dark:bg-slate-950">
+                          <SelectTrigger className="dark:bg-slate-950 dark:border-slate-700"><SelectValue /></SelectTrigger>
+                          <SelectContent className="bg-white dark:bg-slate-950 dark:border-slate-800">
                             <SelectItem value="RTSP">RTSP</SelectItem>
                             <SelectItem value="ONVIF">ONVIF</SelectItem>
                             <SelectItem value="SRT">SRT</SelectItem>
@@ -771,16 +785,16 @@ export default function OpenVisionProductionPrototype() {
                           </SelectContent>
                         </Select>
                         <Select value={newCamera.lprMode} onValueChange={(value) => setNewCamera({ ...newCamera, lprMode: value })}>
-                          <SelectTrigger><SelectValue /></SelectTrigger>
-                          <SelectContent className="bg-white dark:bg-slate-950">
+                          <SelectTrigger className="dark:bg-slate-950 dark:border-slate-700"><SelectValue /></SelectTrigger>
+                          <SelectContent className="bg-white dark:bg-slate-950 dark:border-slate-800">
                             <SelectItem value="none">No LPR</SelectItem>
                             <SelectItem value="edge_lpr">Run platform LPR</SelectItem>
                             <SelectItem value="camera_lpr">Use camera LPR metadata</SelectItem>
                           </SelectContent>
                         </Select>
                         <Select value={newCamera.connectivitySource} onValueChange={(value) => setNewCamera({ ...newCamera, connectivitySource: value })}>
-                          <SelectTrigger><SelectValue /></SelectTrigger>
-                          <SelectContent className="bg-white dark:bg-slate-950">
+                          <SelectTrigger className="dark:bg-slate-950 dark:border-slate-700"><SelectValue /></SelectTrigger>
+                          <SelectContent className="bg-white dark:bg-slate-950 dark:border-slate-800">
                             <SelectItem value="router">Router / Gateway</SelectItem>
                             <SelectItem value="hotspot">Phone Hotspot</SelectItem>
                             <SelectItem value="dongle">USB Wi-Fi Dongle</SelectItem>
@@ -791,35 +805,35 @@ export default function OpenVisionProductionPrototype() {
 
                       <div className="grid gap-3 sm:grid-cols-2">
                         <Select value={newCamera.playerMode} onValueChange={(value: PlayerMode) => setNewCamera({ ...newCamera, playerMode: value })}>
-                          <SelectTrigger><SelectValue /></SelectTrigger>
-                          <SelectContent className="bg-white dark:bg-slate-950">
+                          <SelectTrigger className="dark:bg-slate-950 dark:border-slate-700"><SelectValue /></SelectTrigger>
+                          <SelectContent className="bg-white dark:bg-slate-950 dark:border-slate-800">
                             <SelectItem value="native-hls">Native HLS Playback</SelectItem>
                             <SelectItem value="webrtc">WebRTC Session</SelectItem>
                             <SelectItem value="rtsp-bridge">RTSP Bridge via HLS/WebRTC</SelectItem>
                           </SelectContent>
                         </Select>
-                        <Input placeholder="Public playback URL (optional)" value={newCamera.publicPlaybackUrl} onChange={(e) => setNewCamera({ ...newCamera, publicPlaybackUrl: e.target.value })} />
+                        <Input placeholder="Public playback URL (optional)" value={newCamera.publicPlaybackUrl} onChange={(e) => setNewCamera({ ...newCamera, publicPlaybackUrl: e.target.value })} className="dark:bg-slate-950 dark:border-slate-700" />
                       </div>
 
-                      <div className="rounded-2xl border p-4">
-                        <div className="mb-3 text-sm font-semibold text-slate-900">Local Camera Details</div>
+                      <div className="rounded-2xl border bg-white dark:bg-slate-900 dark:border-slate-800 p-4">
+                        <div className="mb-3 text-sm font-semibold text-slate-900 dark:text-slate-100">Local Camera Details</div>
                         <div className="grid gap-3 sm:grid-cols-2">
-                          <Input placeholder="Local IP e.g. 192.168.0.50" value={newCamera.localIp} onChange={(e) => setNewCamera({ ...newCamera, localIp: e.target.value })} />
-                          <Input placeholder="Port" value={newCamera.port} onChange={(e) => setNewCamera({ ...newCamera, port: e.target.value })} />
-                          <Input placeholder="ONVIF Port (Default 80)" value={newCamera.onvifPort} onChange={(e) => setNewCamera({ ...newCamera, onvifPort: e.target.value })} />
-                          <Input placeholder="Username" value={newCamera.username} onChange={(e) => setNewCamera({ ...newCamera, username: e.target.value })} />
-                          <Input type="password" placeholder="Password" value={newCamera.password} onChange={(e) => setNewCamera({ ...newCamera, password: e.target.value })} />
-                          <Input placeholder="Stream path e.g. /stream1" value={newCamera.streamPath} onChange={(e) => setNewCamera({ ...newCamera, streamPath: e.target.value })} />
-                          <Input placeholder="Gateway / Router ID" value={newCamera.gatewayId} onChange={(e) => setNewCamera({ ...newCamera, gatewayId: e.target.value })} />
+                          <Input placeholder="Local IP e.g. 192.168.0.50" value={newCamera.localIp} onChange={(e) => setNewCamera({ ...newCamera, localIp: e.target.value })} className="dark:bg-slate-950 dark:border-slate-700" />
+                          <Input placeholder="Port" value={newCamera.port} onChange={(e) => setNewCamera({ ...newCamera, port: e.target.value })} className="dark:bg-slate-950 dark:border-slate-700" />
+                          <Input placeholder="ONVIF Port (Default 80)" value={newCamera.onvifPort} onChange={(e) => setNewCamera({ ...newCamera, onvifPort: e.target.value })} className="dark:bg-slate-950 dark:border-slate-700" />
+                          <Input placeholder="Username" value={newCamera.username} onChange={(e) => setNewCamera({ ...newCamera, username: e.target.value })} className="dark:bg-slate-950 dark:border-slate-700" />
+                          <Input type="password" placeholder="Password" value={newCamera.password} onChange={(e) => setNewCamera({ ...newCamera, password: e.target.value })} className="dark:bg-slate-950 dark:border-slate-700" />
+                          <Input placeholder="Stream path e.g. /stream1" value={newCamera.streamPath} onChange={(e) => setNewCamera({ ...newCamera, streamPath: e.target.value })} className="dark:bg-slate-950 dark:border-slate-700" />
+                          <Input placeholder="Gateway / Router ID" value={newCamera.gatewayId} onChange={(e) => setNewCamera({ ...newCamera, gatewayId: e.target.value })} className="dark:bg-slate-950 dark:border-slate-700" />
                         </div>
                       </div>
 
-                      <div className="rounded-2xl border p-4">
-                        <div className="mb-3 text-sm font-semibold text-slate-900">Platform Policies</div>
+                      <div className="rounded-2xl border bg-white dark:bg-slate-900 dark:border-slate-800 p-4">
+                        <div className="mb-3 text-sm font-semibold text-slate-900 dark:text-slate-100">Platform Policies</div>
                         <div className="grid gap-3 sm:grid-cols-2">
                           <Select value={newCamera.retention} onValueChange={(value) => setNewCamera({ ...newCamera, retention: value })}>
-                            <SelectTrigger><SelectValue /></SelectTrigger>
-                            <SelectContent className="bg-white dark:bg-slate-950">
+                            <SelectTrigger className="dark:bg-slate-950 dark:border-slate-700"><SelectValue /></SelectTrigger>
+                            <SelectContent className="bg-white dark:bg-slate-950 dark:border-slate-800">
                               <SelectItem value="7 days">7 days</SelectItem>
                               <SelectItem value="14 days">14 days</SelectItem>
                               <SelectItem value="30 days">30 days</SelectItem>
@@ -827,8 +841,8 @@ export default function OpenVisionProductionPrototype() {
                             </SelectContent>
                           </Select>
                           <Select value={newCamera.recordingMode} onValueChange={(value) => setNewCamera({ ...newCamera, recordingMode: value })}>
-                            <SelectTrigger><SelectValue placeholder="Recording Mode" /></SelectTrigger>
-                            <SelectContent className="bg-white dark:bg-slate-950">
+                            <SelectTrigger className="dark:bg-slate-950 dark:border-slate-700"><SelectValue placeholder="Recording Mode" /></SelectTrigger>
+                            <SelectContent className="bg-white dark:bg-slate-950 dark:border-slate-800">
                               <SelectItem value="Continuous">Continuous Recording</SelectItem>
                               <SelectItem value="Motion Only">Motion Only</SelectItem>
                               <SelectItem value="Event Based">Event Based Only</SelectItem>
@@ -836,8 +850,8 @@ export default function OpenVisionProductionPrototype() {
                             </SelectContent>
                           </Select>
                           <Select value={newCamera.indexingProfile} onValueChange={(value) => setNewCamera({ ...newCamera, indexingProfile: value })}>
-                            <SelectTrigger><SelectValue /></SelectTrigger>
-                            <SelectContent className="bg-white dark:bg-slate-950">
+                            <SelectTrigger className="dark:bg-slate-950 dark:border-slate-700"><SelectValue /></SelectTrigger>
+                            <SelectContent className="bg-white dark:bg-slate-950 dark:border-slate-800">
                               <SelectItem value="vehicle_plate_motion">Vehicle + Plate + Motion</SelectItem>
                               <SelectItem value="motion_person">Motion + Person</SelectItem>
                               <SelectItem value="custom">Custom Indexing</SelectItem>
@@ -845,12 +859,12 @@ export default function OpenVisionProductionPrototype() {
                           </Select>
 
                           {(newCamera.connectivitySource === "hotspot" || newCamera.setupType === "option2") && (
-                            <Input className="sm:col-span-2" placeholder="Hotspot SSID / label" value={newCamera.hotspotName} onChange={(e) => setNewCamera({ ...newCamera, hotspotName: e.target.value })} />
+                            <Input className="sm:col-span-2 dark:bg-slate-950 dark:border-slate-700" placeholder="Hotspot SSID / label" value={newCamera.hotspotName} onChange={(e) => setNewCamera({ ...newCamera, hotspotName: e.target.value })} />
                           )}
                         </div>
                       </div>
 
-                      <Button onClick={registerCamera} disabled={isRegistering} className="w-full rounded-2xl">
+                      <Button onClick={registerCamera} disabled={isRegistering} className="w-full rounded-2xl dark:bg-emerald-600 dark:text-white dark:hover:bg-emerald-700">
                         {isRegistering ? (
                           <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Validating & Ingesting...</>
                         ) : (
@@ -860,24 +874,24 @@ export default function OpenVisionProductionPrototype() {
                     </div>
 
                     <div className="space-y-4">
-                      <div className="rounded-2xl border bg-slate-50 p-4">
-                        <div className="flex items-center gap-2 text-sm font-semibold text-slate-900"><Sparkles className="h-4 w-4" /> Playback Readiness</div>
-                        <div className="mt-3 space-y-3 text-sm leading-6 text-slate-600">
-                          <div className="rounded-xl bg-white p-3">Frontend can bind directly to Azure-hosted HLS manifest URLs.</div>
-                          <div className="rounded-xl bg-white p-3">WebRTC mode expects a signalling service and TURN/STUN configuration from backend infrastructure.</div>
-                          <div className="rounded-xl bg-white p-3">RTSP and SRT modes are represented as relay-backed playback through HLS or WebRTC bridge services.</div>
-                          <div className="rounded-xl bg-white p-3">The UI already supports protocol-specific status messaging and playback mode selection.</div>
+                      <div className="rounded-2xl border bg-slate-50 dark:bg-slate-900 dark:border-slate-800 p-4">
+                        <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100"><Sparkles className="h-4 w-4" /> Playback Readiness</div>
+                        <div className="mt-3 space-y-3 text-sm leading-6 text-slate-600 dark:text-slate-400">
+                          <div className="rounded-xl bg-white dark:bg-slate-950 p-3">Frontend can bind directly to Azure-hosted HLS manifest URLs.</div>
+                          <div className="rounded-xl bg-white dark:bg-slate-950 p-3">WebRTC mode expects a signalling service and TURN/STUN configuration from backend infrastructure.</div>
+                          <div className="rounded-xl bg-white dark:bg-slate-950 p-3">RTSP and SRT modes are represented as relay-backed playback through HLS or WebRTC bridge services.</div>
+                          <div className="rounded-xl bg-white dark:bg-slate-950 p-3">The UI already supports protocol-specific status messaging and playback mode selection.</div>
                         </div>
                       </div>
 
-                      <div className="rounded-2xl border p-4">
-                        <div className="mb-3 text-sm font-semibold text-slate-900">Simulated Azure Path</div>
-                        <div className="space-y-3 text-sm text-slate-600">
-                          <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3"><Camera className="h-4 w-4 text-slate-700" /> Camera source <ArrowRight className="h-4 w-4" /> {newCamera.localIp || "local IP"}</div>
-                          <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3"><Router className="h-4 w-4 text-slate-700" /> Connectivity <ArrowRight className="h-4 w-4" /> {getConnectivityLabel(newCamera.connectivitySource)}</div>
-                          <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3"><Network className="h-4 w-4 text-slate-700" /> Playback mode <ArrowRight className="h-4 w-4" /> {getPlayerModeLabel(newCamera.playerMode)}</div>
-                          <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3"><Cloud className="h-4 w-4 text-slate-700" /> Azure services <ArrowRight className="h-4 w-4" /> Functions / AKS relay / Blob / CDN / App Service</div>
-                          <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3"><HardDrive className="h-4 w-4 text-slate-700" /> Retention <ArrowRight className="h-4 w-4" /> {newCamera.retention}</div>
+                      <div className="rounded-2xl border bg-white dark:bg-slate-900 dark:border-slate-800 p-4">
+                        <div className="mb-3 text-sm font-semibold text-slate-900 dark:text-slate-100">Simulated Azure Path</div>
+                        <div className="space-y-3 text-sm text-slate-600 dark:text-slate-400">
+                          <div className="flex items-center gap-3 rounded-xl bg-slate-50 dark:bg-slate-950 p-3"><Camera className="h-4 w-4 text-slate-700 dark:text-slate-300" /> Camera source <ArrowRight className="h-4 w-4" /> {newCamera.localIp || "local IP"}</div>
+                          <div className="flex items-center gap-3 rounded-xl bg-slate-50 dark:bg-slate-950 p-3"><Router className="h-4 w-4 text-slate-700 dark:text-slate-300" /> Connectivity <ArrowRight className="h-4 w-4" /> {getConnectivityLabel(newCamera.connectivitySource)}</div>
+                          <div className="flex items-center gap-3 rounded-xl bg-slate-50 dark:bg-slate-950 p-3"><Network className="h-4 w-4 text-slate-700 dark:text-slate-300" /> Playback mode <ArrowRight className="h-4 w-4" /> {getPlayerModeLabel(newCamera.playerMode)}</div>
+                          <div className="flex items-center gap-3 rounded-xl bg-slate-50 dark:bg-slate-950 p-3"><Cloud className="h-4 w-4 text-slate-700 dark:text-slate-300" /> Azure services <ArrowRight className="h-4 w-4" /> Functions / AKS relay / Blob / CDN / App Service</div>
+                          <div className="flex items-center gap-3 rounded-xl bg-slate-50 dark:bg-slate-950 p-3"><HardDrive className="h-4 w-4 text-slate-700 dark:text-slate-300" /> Retention <ArrowRight className="h-4 w-4" /> {newCamera.retention}</div>
                         </div>
                       </div>
                     </div>
@@ -888,26 +902,26 @@ export default function OpenVisionProductionPrototype() {
           </Card>
 
           <div className="space-y-6">
-            <Card className="rounded-2xl shadow-sm">
+            <Card className="rounded-2xl shadow-sm bg-white dark:bg-slate-900 dark:border-slate-800 transition-colors">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2"><Search className="h-4 w-4" /> Query Footage</CardTitle>
                 <CardDescription>Search indexed footage in natural language and route the operator to the right live or playback context.</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="flex flex-col gap-3 xl:flex-row">
-                  <div className="flex-1"><Input value={query} onChange={(e) => setQuery(e.target.value)} className="rounded-xl" /></div>
-                  <Button onClick={runQuery} className="rounded-2xl"><PlayCircle className="mr-2 h-4 w-4" /> Run Query</Button>
+                  <div className="flex-1"><Input value={query} onChange={(e) => setQuery(e.target.value)} className="rounded-xl dark:bg-slate-950 dark:border-slate-700 dark:text-white" /></div>
+                  <Button onClick={runQuery} className="rounded-2xl dark:bg-emerald-600 dark:text-white dark:hover:bg-emerald-700"><PlayCircle className="mr-2 h-4 w-4" /> Run Query</Button>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {queryExamples.map((item) => (
-                    <button key={item} onClick={() => setQuery(item)} className="rounded-full border px-3 py-1 text-sm text-slate-600 hover:bg-slate-50">{item}</button>
+                    <button key={item} onClick={() => setQuery(item)} className="rounded-full border px-3 py-1 text-sm text-slate-600 dark:text-slate-400 dark:border-slate-700 dark:hover:bg-slate-800 hover:bg-slate-50">{item}</button>
                   ))}
                 </div>
               </CardContent>
             </Card>
 
             <div className="grid gap-6 lg:grid-cols-[1.3fr,0.7fr]">
-              <Card className="overflow-hidden rounded-2xl shadow-sm">
+              <Card className="overflow-hidden rounded-2xl shadow-sm bg-white dark:bg-slate-900 dark:border-slate-800 transition-colors">
                 <CardHeader>
                   <div className="flex items-center justify-between gap-4">
                     <div>
@@ -921,46 +935,46 @@ export default function OpenVisionProductionPrototype() {
                   <LivePlayerShell camera={selectedCamera} />
 
                   <div className="grid gap-4 md:grid-cols-4">
-                    <div className="rounded-2xl border p-4">
-                      <div className="flex items-center gap-2 text-sm text-slate-500"><Server className="h-4 w-4" /> Vendor</div>
-                      <div className="mt-1 font-semibold">{selectedCamera.vendor}</div>
-                      <div className="mt-1 text-xs text-slate-500">{selectedCamera.model}</div>
+                    <div className="rounded-2xl border p-4 dark:border-slate-800">
+                      <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400"><Server className="h-4 w-4" /> Vendor</div>
+                      <div className="mt-1 font-semibold dark:text-slate-200">{selectedCamera.vendor}</div>
+                      <div className="mt-1 text-xs text-slate-500 dark:text-slate-500">{selectedCamera.model}</div>
                     </div>
-                    <div className="rounded-2xl border p-4">
-                      <div className="flex items-center gap-2 text-sm text-slate-500"><Wifi className="h-4 w-4" /> Last Seen</div>
-                      <div className="mt-1 font-semibold">{selectedCamera.lastSeen}</div>
-                      <div className="mt-1 text-xs text-slate-500">{selectedCamera.gatewayId}</div>
+                    <div className="rounded-2xl border p-4 dark:border-slate-800">
+                      <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400"><Wifi className="h-4 w-4" /> Last Seen</div>
+                      <div className="mt-1 font-semibold dark:text-slate-200">{selectedCamera.lastSeen}</div>
+                      <div className="mt-1 text-xs text-slate-500 dark:text-slate-500">{selectedCamera.gatewayId}</div>
                     </div>
-                    <div className="rounded-2xl border p-4">
-                      <div className="flex items-center gap-2 text-sm text-slate-500"><Activity className="h-4 w-4" /> Health</div>
+                    <div className="rounded-2xl border p-4 dark:border-slate-800">
+                      <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400"><Activity className="h-4 w-4" /> Health</div>
                       <div className="mt-2"><Progress value={selectedCamera.health} /></div>
-                      <div className="mt-2 font-semibold">{selectedCamera.health}%</div>
+                      <div className="mt-2 font-semibold dark:text-slate-200">{selectedCamera.health}%</div>
                     </div>
-                    <div className="rounded-2xl border p-4">
-                      <div className="flex items-center gap-2 text-sm text-slate-500"><Eye className="h-4 w-4" /> Stream Info</div>
-                      <div className="mt-1 font-semibold">{selectedCamera.resolution || "Unknown"}</div>
-                      <div className="mt-1 text-xs text-slate-500">{selectedCamera.codec || "Detecting..."}</div>
+                    <div className="rounded-2xl border p-4 dark:border-slate-800">
+                      <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400"><Eye className="h-4 w-4" /> Stream Info</div>
+                      <div className="mt-1 font-semibold dark:text-slate-200">{selectedCamera.resolution || "Unknown"}</div>
+                      <div className="mt-1 text-xs text-slate-500 dark:text-slate-500">{selectedCamera.codec || "Detecting..."}</div>
                     </div>
-                    <div className="rounded-2xl border p-4">
-                      <div className="flex items-center gap-2 text-sm text-slate-500"><Radio className="h-4 w-4" /> Delivery</div>
-                      <div className="mt-1 font-semibold">{getPlayerModeLabel(selectedCamera.protocolPath)}</div>
-                      <div className="mt-1 text-xs text-slate-500">{selectedCamera.locationType}</div>
+                    <div className="rounded-2xl border p-4 dark:border-slate-800">
+                      <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400"><Radio className="h-4 w-4" /> Delivery</div>
+                      <div className="mt-1 font-semibold dark:text-slate-200">{getPlayerModeLabel(selectedCamera.protocolPath)}</div>
+                      <div className="mt-1 text-xs text-slate-500 dark:text-slate-500">{selectedCamera.locationType}</div>
                     </div>
                   </div>
                 </CardContent>
               </Card>
 
-              <Card className="rounded-2xl shadow-sm">
+              <Card className="rounded-2xl shadow-sm bg-white dark:bg-slate-900 dark:border-slate-800 transition-colors">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2"><Settings2 className="h-4 w-4" /> Selected Camera Runtime</CardTitle>
                   <CardDescription>Playback, ingestion and storage details for the selected source.</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4 text-sm text-slate-600">
-                  <div className="rounded-2xl border p-4"><div className="font-semibold text-slate-900">Setup Type</div><div className="mt-2">{selectedCamera.setupType}</div></div>
-                  <div className="rounded-2xl border p-4"><div className="font-semibold text-slate-900">Exposure Mode</div><div className="mt-2">{selectedCamera.exposureMode}</div></div>
-                  <div className="rounded-2xl border p-4"><div className="font-semibold text-slate-900">Player Mode</div><div className="mt-2">{getPlayerModeLabel(selectedCamera.protocolPath)}</div></div>
-                  <div className="rounded-2xl border p-4"><div className="font-semibold text-slate-900">Storage Policy</div><div className="mt-2">{selectedCamera.retention}</div></div>
-                  <div className="rounded-2xl border p-4"><div className="font-semibold text-slate-900">Indexing Profile</div><div className="mt-2">{selectedCamera.indexing}</div></div>
+                <CardContent className="space-y-4 text-sm text-slate-600 dark:text-slate-400">
+                  <div className="rounded-2xl border p-4 dark:border-slate-800"><div className="font-semibold text-slate-900 dark:text-slate-200">Setup Type</div><div className="mt-2">{selectedCamera.setupType}</div></div>
+                  <div className="rounded-2xl border p-4 dark:border-slate-800"><div className="font-semibold text-slate-900 dark:text-slate-200">Exposure Mode</div><div className="mt-2">{selectedCamera.exposureMode}</div></div>
+                  <div className="rounded-2xl border p-4 dark:border-slate-800"><div className="font-semibold text-slate-900 dark:text-slate-200">Player Mode</div><div className="mt-2">{getPlayerModeLabel(selectedCamera.protocolPath)}</div></div>
+                  <div className="rounded-2xl border p-4 dark:border-slate-800"><div className="font-semibold text-slate-900 dark:text-slate-200">Storage Policy</div><div className="mt-2">{selectedCamera.retention}</div></div>
+                  <div className="rounded-2xl border p-4 dark:border-slate-800"><div className="font-semibold text-slate-900 dark:text-slate-200">Indexing Profile</div><div className="mt-2">{selectedCamera.indexing}</div></div>
                 </CardContent>
               </Card>
             </div>
@@ -1048,6 +1062,7 @@ export default function OpenVisionProductionPrototype() {
             </Card>
             */}
 
+            {/*
             <div className="grid gap-6 lg:grid-cols-3">
               <Card className="rounded-2xl shadow-sm">
                 <CardHeader><CardTitle className="text-base">Frontend Ready Now</CardTitle></CardHeader>
@@ -1077,6 +1092,7 @@ export default function OpenVisionProductionPrototype() {
                 </CardContent>
               </Card>
             </div>
+            */}
           </div>
         </div>
       </div>
