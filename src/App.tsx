@@ -578,7 +578,7 @@ export default function OpenVisionProductionPrototype() {
               <Camera className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-xl font-semibold">OpenVision Command</h1>
+              <h1 className="text-xl font-semibold">DETECTA</h1>
               <p className="text-sm text-slate-500">Production-grade Azure-ready frontend prototype with real player integration structure for HLS, WebRTC and RTSP bridge workflows.</p>
             </div>
           </div>
@@ -1096,6 +1096,18 @@ export default function OpenVisionProductionPrototype() {
           </div>
         </div>
       </div>
+
+      <footer className="border-t bg-white dark:bg-slate-900 dark:border-slate-800 py-8 transition-colors">
+        <div className="mx-auto max-w-7xl px-6 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-400">
+            <span>Citipark</span>
+            <span>Parkify</span>
+          </div>
+          <div className="text-sm text-slate-500 dark:text-slate-500">
+            &copy; {new Date().getFullYear()} DETECTA. All rights reserved.
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
